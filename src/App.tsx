@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import {
   HandHeart,
@@ -8,9 +8,13 @@ import {
   BarChart3,
   RefreshCw,
   CloudOff,
+  Leaf,
+  Recycle,
+  PackageCheck,
 } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import type { Donation, Match, Request } from '@/types';
+import { CATEGORIES } from '@/types';
 import { DonorTab } from '@/components/DonorTab';
 import { ReceiverTab } from '@/components/ReceiverTab';
 import { TrackerTab } from '@/components/TrackerTab';
@@ -35,6 +39,8 @@ const TABS = [
     roles: ['Donor', 'Receiver', 'Volunteer'] as Role[],
   },
 ];
+
+const CO2_PER_ITEM_KG = 2.5;
 
 export default function App() {
   const [role, setRole] = useState<Role>('Donor');
@@ -76,6 +82,16 @@ export default function App() {
 
   const visibleTabs = TABS.filter((t) => t.roles.includes(role));
 
+  const ticker = useMemo(() => {
+    const delivered = matches.filter((m) => m.status === 'Delivered');
+    const rescued = delivered.reduce((s, m) => s + m.quantityFilled, 0);
+    return {
+      rescued,
+      co2: Math.round(rescued * CO2_PER_ITEM_KG),
+      active: matches.filter((m) => m.status !== 'Delivered').length,
+    };
+  }, [matches]);
+
   return (
     <div className="min-h-screen pb-20 md:pb-0">
       {/* Role switcher */}
@@ -103,6 +119,28 @@ export default function App() {
               </button>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Live ticker */}
+      <div className="overflow-hidden border-b border-emerald-400/15 bg-emerald-950/60">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-2 text-sm">
+          <span className="inline-flex items-center gap-2 font-semibold text-emerald-300">
+            <PackageCheck className="h-4 w-4" />
+            {ticker.rescued.toLocaleString()} resources rescued
+          </span>
+          <span className="inline-flex items-center gap-2 text-teal-300">
+            <Leaf className="h-4 w-4" />
+            {ticker.co2.toLocaleString()} kg CO2 prevented
+          </span>
+          <span className="inline-flex items-center gap-2 text-sky-300">
+            <Truck className="h-4 w-4" />
+            {ticker.active} active {ticker.active === 1 ? 'rescue' : 'rescues'}
+          </span>
+          <span className="inline-flex items-center gap-2 text-amber-300">
+            <Recycle className="h-4 w-4" />
+            {CATEGORIES.length} resource categories live
+          </span>
         </div>
       </div>
 
