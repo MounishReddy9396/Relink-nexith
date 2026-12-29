@@ -29,10 +29,8 @@ Setup Instructions
 1. Clone the repository:bash
 git clone https://github.com
 cd relink-nexith26
-Use code with caution.
 2. Install the dependencies:bash
 npm install
-Use code with caution.
 3. Firebase configuration keys
 apiKey: "AIzaSyAcOECG7Wu2n-0jgCYnEwo8anoYJj4qAWE",
   authDomain: "relink123.firebaseapp.com",
@@ -41,10 +39,8 @@ apiKey: "AIzaSyAcOECG7Wu2n-0jgCYnEwo8anoYJj4qAWE",
   messagingSenderId: "254155792976",
   appId: "1:254155792976:web:992fac525bb1e8ae25a755",
   measurementId: "G-XCXXBQX0KR"
-Use code with caution.
 4. Run the project locally:bash
 npm run dev
-Use code with caution.
 
 Team (NEXITH '26)
 
