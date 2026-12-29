@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import {
-  HandHeart,
   Gift,
   ClipboardList,
   Truck,
@@ -16,28 +15,14 @@ import { ReceiverTab } from '@/components/ReceiverTab';
 import { TrackerTab } from '@/components/TrackerTab';
 import { DashboardTab } from '@/components/DashboardTab';
 
-type Role = 'Donor' | 'Receiver' | 'Volunteer';
-
-const ROLES: { key: Role; icon: typeof Gift; blurb: string }[] = [
-  { key: 'Donor', icon: Gift, blurb: 'Give items to the network' },
-  { key: 'Receiver', icon: ClipboardList, blurb: 'Request and claim items' },
-  { key: 'Volunteer', icon: Truck, blurb: 'Track and deliver matches' },
-];
-
 const TABS = [
-  { key: 'donor', label: 'Donor', icon: Gift, roles: ['Donor'] as Role[] },
-  { key: 'receiver', label: 'Receiver', icon: ClipboardList, roles: ['Receiver'] as Role[] },
-  { key: 'tracker', label: 'Delivery Tracker', icon: Truck, roles: ['Volunteer'] as Role[] },
-  {
-    key: 'dashboard',
-    label: 'Impact Dashboard',
-    icon: BarChart3,
-    roles: ['Donor', 'Receiver', 'Volunteer'] as Role[],
-  },
+  { key: 'donor', label: 'Donor', icon: Gift },
+  { key: 'receiver', label: 'Receiver', icon: ClipboardList },
+  { key: 'tracker', label: 'Delivery Tracker', icon: Truck },
+  { key: 'dashboard', label: 'Impact Dashboard', icon: BarChart3 },
 ];
 
 export default function App() {
-  const [role, setRole] = useState<Role>('Donor');
   const [tab, setTab] = useState('donor');
   const [donations, setDonations] = useState<Donation[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
@@ -69,43 +54,8 @@ export default function App() {
     return () => unsubs.forEach((u) => u());
   }, []);
 
-  function switchRole(next: Role) {
-    setRole(next);
-    setTab(TABS.find((t) => t.roles.includes(next))!.key);
-  }
-
-  const visibleTabs = TABS.filter((t) => t.roles.includes(role));
-
   return (
     <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-emerald-50/60 text-gray-900">
-      {/* Role switcher */}
-      <div className="bg-emerald-900 text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2 text-sm font-medium text-emerald-100">
-            <HandHeart className="h-5 w-5" />
-            Demo as:
-          </div>
-          <div className="flex gap-2">
-            {ROLES.map(({ key, icon: Icon, blurb }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => switchRole(key)}
-                title={blurb}
-                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-                  role === key
-                    ? 'bg-white text-emerald-900 shadow'
-                    : 'bg-emerald-800 text-emerald-100 hover:bg-emerald-700'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {key}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Header */}
       <header className="border-b border-emerald-100 bg-white/80 backdrop-blur">
         <div className="mx-auto max-w-6xl px-4 py-6">
@@ -141,7 +91,7 @@ export default function App() {
 
           {/* Tabs */}
           <nav className="mt-5 flex gap-1 overflow-x-auto">
-            {visibleTabs.map(({ key, label, icon: Icon }) => {
+            {TABS.map(({ key, label, icon: Icon }) => {
               const active = tab === key;
               return (
                 <button
