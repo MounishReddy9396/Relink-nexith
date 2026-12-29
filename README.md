@@ -24,14 +24,7 @@ Tech Stack
 • Maps and Charts: Leaflet (OpenStreetMap), Recharts
 • Database and Authentication: Firebase Firestore, Firebase Auth
 
-Setup Instructions
-
-1. Clone the repository:bash
-git clone https://github.com
-cd relink-nexith26
-2. Install the dependencies:bash
-npm install
-3. Firebase configuration keys
+ Firebase configuration keys
 apiKey: "AIzaSyAcOECG7Wu2n-0jgCYnEwo8anoYJj4qAWE",
   authDomain: "relink123.firebaseapp.com",
   projectId: "relink123",
@@ -39,8 +32,7 @@ apiKey: "AIzaSyAcOECG7Wu2n-0jgCYnEwo8anoYJj4qAWE",
   messagingSenderId: "254155792976",
   appId: "1:254155792976:web:992fac525bb1e8ae25a755",
   measurementId: "G-XCXXBQX0KR"
-4. Run the project locally:bash
-npm run dev
+
 
 Team (NEXITH '26)
 
