@@ -34,6 +34,7 @@ export interface Match {
   quantityFilled: number;
   urgency: Urgency;
   status: MatchStatus;
+  pickupPin?: string;
   donationIds: string[];
   donationNames: string[];
   createdAt?: number;

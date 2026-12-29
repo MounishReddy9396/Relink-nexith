@@ -12,6 +12,7 @@ import {
   Field,
   SubmitButton,
   inputClass,
+  CATEGORY_ICONS,
 } from './ui';
 
 const CONDITIONS = ['New', 'Like New', 'Good', 'Used'];
@@ -59,12 +60,12 @@ export function DonorTab({ donations }: { donations: Donation[] }) {
     <div className="grid gap-6 lg:grid-cols-[400px_1fr]">
       <Card>
         <div className="mb-4 flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-400/15 text-emerald-300">
             <PackagePlus className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="font-semibold text-gray-900">Donate an item</h2>
-            <p className="text-xs text-gray-500">Saved live to the network</p>
+            <h2 className="font-semibold text-emerald-50">Donate an item</h2>
+            <p className="text-xs text-emerald-200/50">Saved live to the network</p>
           </div>
         </div>
         <form onSubmit={handleSubmit} className="space-y-3">
@@ -115,11 +116,11 @@ export function DonorTab({ donations }: { donations: Donation[] }) {
           </div>
           <Field label="Location">
             <div className="relative">
-              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-400/50" />
               <input
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Chennai"
+                placeholder="e.g. Kuppam"
                 className={`${inputClass} pl-9`}
               />
             </div>
@@ -130,7 +131,7 @@ export function DonorTab({ donations }: { donations: Donation[] }) {
       </Card>
 
       <div>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-emerald-200/50">
           All donated items ({donations.length})
         </h2>
         {donations.length === 0 ? (
@@ -140,26 +141,32 @@ export function DonorTab({ donations }: { donations: Donation[] }) {
           />
         ) : (
           <div className="space-y-3">
-            {donations.map((d) => (
-              <Card key={d.id} className="p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="font-semibold text-gray-900">{d.itemName}</p>
-                      <CategoryBadge category={d.category} />
-                      {d.matchId && (
-                        <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-medium text-white">
-                          Matched
-                        </span>
-                      )}
+            {donations.map((d) => {
+              const Icon = CATEGORY_ICONS[d.category];
+              return (
+                <Card key={d.id} className="group p-4 hover:-translate-y-0.5">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-300 transition group-hover:scale-110">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-emerald-50">{d.itemName}</p>
+                        <CategoryBadge category={d.category} />
+                        {d.matchId && (
+                          <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+                            Matched
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-sm text-emerald-200/50">
+                        Qty {d.quantity} · {d.condition} · {d.location}
+                      </p>
                     </div>
-                    <p className="mt-1 text-sm text-gray-500">
-                      Qty {d.quantity} · {d.condition} · {d.location}
-                    </p>
                   </div>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>

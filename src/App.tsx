@@ -77,12 +77,12 @@ export default function App() {
   const visibleTabs = TABS.filter((t) => t.roles.includes(role));
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-emerald-50/60 text-gray-900">
+    <div className="min-h-screen pb-20 md:pb-0">
       {/* Role switcher */}
-      <div className="bg-emerald-900 text-white">
+      <div className="glass-strong sticky top-0 z-40 border-b border-emerald-400/20">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2 text-sm font-medium text-emerald-100">
-            <HandHeart className="h-5 w-5" />
+          <div className="flex items-center gap-2 text-sm font-medium text-emerald-200/80">
+            <HandHeart className="h-5 w-5 text-emerald-300" />
             Demo as:
           </div>
           <div className="flex gap-2">
@@ -92,10 +92,10 @@ export default function App() {
                 type="button"
                 onClick={() => switchRole(key)}
                 title={blurb}
-                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ${
                   role === key
-                    ? 'bg-white text-emerald-900 shadow'
-                    : 'bg-emerald-800 text-emerald-100 hover:bg-emerald-700'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30'
+                    : 'glass text-emerald-200/70 hover:scale-105 hover:text-emerald-100'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -107,31 +107,31 @@ export default function App() {
       </div>
 
       {/* Header */}
-      <header className="border-b border-emerald-100 bg-white/80 backdrop-blur">
+      <header className="border-b border-emerald-400/15">
         <div className="mx-auto max-w-6xl px-4 py-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">
-                <span className="text-emerald-700">RE</span>LINK
+              <h1 className="bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+                RELINK
               </h1>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-emerald-200/50">
                 Smart Community Resource Rescue Network
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs font-medium">
               {connected ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-emerald-300">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
                   Live · Firebase connected
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-red-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-red-300">
                   <CloudOff className="h-3.5 w-3.5" />
                   Offline · check connection
                 </span>
               )}
               {loading && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1 text-gray-500">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-emerald-200/60">
                   <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                   Loading data...
                 </span>
@@ -139,8 +139,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Tabs */}
-          <nav className="mt-5 flex gap-1 overflow-x-auto">
+          {/* Tabs (desktop) */}
+          <nav className="mt-5 hidden gap-1 overflow-x-auto md:flex">
             {visibleTabs.map(({ key, label, icon: Icon }) => {
               const active = tab === key;
               return (
@@ -148,10 +148,10 @@ export default function App() {
                   key={key}
                   type="button"
                   onClick={() => setTab(key)}
-                  className={`inline-flex items-center gap-2 whitespace-nowrap rounded-t-lg border-b-2 px-4 py-2.5 text-sm font-medium transition ${
+                  className={`inline-flex items-center gap-2 whitespace-nowrap rounded-t-lg border-b-2 px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
                     active
-                      ? 'border-emerald-600 text-emerald-700'
-                      : 'border-transparent text-gray-500 hover:text-gray-800'
+                      ? 'border-emerald-400 text-emerald-300'
+                      : 'border-transparent text-emerald-200/50 hover:text-emerald-100'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -169,12 +169,32 @@ export default function App() {
           <ReceiverTab requests={requests} donations={donations} />
         )}
         {tab === 'tracker' && <TrackerTab matches={matches} />}
-        {tab === 'dashboard' && <DashboardTab matches={matches} />}
+        {tab === 'dashboard' && (
+          <DashboardTab matches={matches} donations={donations} requests={requests} />
+        )}
       </main>
 
-      <footer className="border-t border-emerald-100 bg-white py-6 text-center text-xs text-gray-400">
-        RELINK · connecting surplus with need, together
-      </footer>
+      {/* Mobile bottom bar */}
+      <nav className="glass-strong fixed inset-x-0 bottom-0 z-40 border-t border-emerald-400/20 md:hidden">
+        <div className="flex">
+          {visibleTabs.map(({ key, label, icon: Icon }) => {
+            const active = tab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition-colors ${
+                  active ? 'text-emerald-300' : 'text-emerald-200/50'
+                }`}
+              >
+                <Icon className={`h-5 w-5 transition-transform ${active ? 'scale-110' : ''}`} />
+                {label.split(' ')[0]}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
