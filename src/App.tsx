@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import {
   HandHeart,
@@ -8,13 +8,9 @@ import {
   BarChart3,
   RefreshCw,
   CloudOff,
-  Leaf,
-  Recycle,
-  PackageCheck,
 } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import type { Donation, Match, Request } from '@/types';
-import { CATEGORIES } from '@/types';
 import { DonorTab } from '@/components/DonorTab';
 import { ReceiverTab } from '@/components/ReceiverTab';
 import { TrackerTab } from '@/components/TrackerTab';
@@ -39,8 +35,6 @@ const TABS = [
     roles: ['Donor', 'Receiver', 'Volunteer'] as Role[],
   },
 ];
-
-const CO2_PER_ITEM_KG = 2.5;
 
 export default function App() {
   const [role, setRole] = useState<Role>('Donor');
@@ -82,23 +76,13 @@ export default function App() {
 
   const visibleTabs = TABS.filter((t) => t.roles.includes(role));
 
-  const ticker = useMemo(() => {
-    const delivered = matches.filter((m) => m.status === 'Delivered');
-    const rescued = delivered.reduce((s, m) => s + m.quantityFilled, 0);
-    return {
-      rescued,
-      co2: Math.round(rescued * CO2_PER_ITEM_KG),
-      active: matches.filter((m) => m.status !== 'Delivered').length,
-    };
-  }, [matches]);
-
   return (
-    <div className="min-h-screen pb-20 md:pb-0">
+    <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-emerald-50/60 text-gray-900">
       {/* Role switcher */}
-      <div className="glass-strong sticky top-0 z-40 border-b border-emerald-400/20">
+      <div className="bg-emerald-900 text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2 text-sm font-medium text-emerald-200/80">
-            <HandHeart className="h-5 w-5 text-emerald-300" />
+          <div className="flex items-center gap-2 text-sm font-medium text-emerald-100">
+            <HandHeart className="h-5 w-5" />
             Demo as:
           </div>
           <div className="flex gap-2">
@@ -108,10 +92,10 @@ export default function App() {
                 type="button"
                 onClick={() => switchRole(key)}
                 title={blurb}
-                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ${
+                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
                   role === key
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30'
-                    : 'glass text-emerald-200/70 hover:scale-105 hover:text-emerald-100'
+                    ? 'bg-white text-emerald-900 shadow'
+                    : 'bg-emerald-800 text-emerald-100 hover:bg-emerald-700'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -122,54 +106,32 @@ export default function App() {
         </div>
       </div>
 
-      {/* Live ticker */}
-      <div className="overflow-hidden border-b border-emerald-400/15 bg-emerald-950/60">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-2 text-sm">
-          <span className="inline-flex items-center gap-2 font-semibold text-emerald-300">
-            <PackageCheck className="h-4 w-4" />
-            {ticker.rescued.toLocaleString()} resources rescued
-          </span>
-          <span className="inline-flex items-center gap-2 text-teal-300">
-            <Leaf className="h-4 w-4" />
-            {ticker.co2.toLocaleString()} kg CO2 prevented
-          </span>
-          <span className="inline-flex items-center gap-2 text-sky-300">
-            <Truck className="h-4 w-4" />
-            {ticker.active} active {ticker.active === 1 ? 'rescue' : 'rescues'}
-          </span>
-          <span className="inline-flex items-center gap-2 text-amber-300">
-            <Recycle className="h-4 w-4" />
-            {CATEGORIES.length} resource categories live
-          </span>
-        </div>
-      </div>
-
       {/* Header */}
-      <header className="border-b border-emerald-400/15">
+      <header className="border-b border-emerald-100 bg-white/80 backdrop-blur">
         <div className="mx-auto max-w-6xl px-4 py-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent">
-                RELINK
+              <h1 className="text-3xl font-bold tracking-tight">
+                <span className="text-emerald-700">RE</span>LINK
               </h1>
-              <p className="mt-1 text-sm text-emerald-200/50">
+              <p className="mt-1 text-sm text-gray-500">
                 Smart Community Resource Rescue Network
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs font-medium">
               {connected ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-emerald-300">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
                   Live · Firebase connected
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-red-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-red-700">
                   <CloudOff className="h-3.5 w-3.5" />
                   Offline · check connection
                 </span>
               )}
               {loading && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-emerald-200/60">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1 text-gray-500">
                   <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                   Loading data...
                 </span>
@@ -177,8 +139,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Tabs (desktop) */}
-          <nav className="mt-5 hidden gap-1 overflow-x-auto md:flex">
+          {/* Tabs */}
+          <nav className="mt-5 flex gap-1 overflow-x-auto">
             {visibleTabs.map(({ key, label, icon: Icon }) => {
               const active = tab === key;
               return (
@@ -186,10 +148,10 @@ export default function App() {
                   key={key}
                   type="button"
                   onClick={() => setTab(key)}
-                  className={`inline-flex items-center gap-2 whitespace-nowrap rounded-t-lg border-b-2 px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
+                  className={`inline-flex items-center gap-2 whitespace-nowrap rounded-t-lg border-b-2 px-4 py-2.5 text-sm font-medium transition ${
                     active
-                      ? 'border-emerald-400 text-emerald-300'
-                      : 'border-transparent text-emerald-200/50 hover:text-emerald-100'
+                      ? 'border-emerald-600 text-emerald-700'
+                      : 'border-transparent text-gray-500 hover:text-gray-800'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -207,32 +169,12 @@ export default function App() {
           <ReceiverTab requests={requests} donations={donations} />
         )}
         {tab === 'tracker' && <TrackerTab matches={matches} />}
-        {tab === 'dashboard' && (
-          <DashboardTab matches={matches} donations={donations} requests={requests} />
-        )}
+        {tab === 'dashboard' && <DashboardTab matches={matches} />}
       </main>
 
-      {/* Mobile bottom bar */}
-      <nav className="glass-strong fixed inset-x-0 bottom-0 z-40 border-t border-emerald-400/20 md:hidden">
-        <div className="flex">
-          {visibleTabs.map(({ key, label, icon: Icon }) => {
-            const active = tab === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setTab(key)}
-                className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition-colors ${
-                  active ? 'text-emerald-300' : 'text-emerald-200/50'
-                }`}
-              >
-                <Icon className={`h-5 w-5 transition-transform ${active ? 'scale-110' : ''}`} />
-                {label.split(' ')[0]}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      <footer className="border-t border-emerald-100 bg-white py-6 text-center text-xs text-gray-400">
+        RELINK · connecting surplus with need, together
+      </footer>
     </div>
   );
 }
