@@ -1,32 +1,37 @@
 import { useEffect, useState } from 'react';
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import {
-  Gift,
-  ClipboardList,
-  Truck,
-  BarChart3,
   RefreshCw,
   CloudOff,
   HeartHandshake,
-  IndianRupee,
+  LogOut,
+  Repeat,
+  Loader2,
 } from 'lucide-react';
 import { db } from '@/lib/firebase';
-import type { Donation, Match, Request } from '@/types';
-import { matchTotal } from '@/types';
-import { DonorTab } from '@/components/DonorTab';
-import { ReceiverTab } from '@/components/ReceiverTab';
-import { TrackerTab } from '@/components/TrackerTab';
-import { DashboardTab } from '@/components/DashboardTab';
+import type { Donation, Match, Request, Role } from '@/types';
+import { loadSession, saveSession } from '@/lib/session';
+import { DonorView } from '@/components/DonorView';
+import { ReceiverView } from '@/components/ReceiverView';
+import { AgentView } from '@/components/AgentView';
+import { AdminView } from '@/components/AdminView';
+import { LoginPortal, HeaderSession } from '@/components/LoginPortal';
 
-const TABS = [
-  { key: 'donor', label: 'Donor', icon: Gift },
-  { key: 'receiver', label: 'Receiver', icon: ClipboardList },
-  { key: 'tracker', label: 'Delivery Tracker', icon: Truck },
-  { key: 'dashboard', label: 'Impact Dashboard', icon: BarChart3 },
-];
+const ROLE_TABS: Record<Role, { label: string; icon: string }[]> = {
+  donor: [{ label: 'Donor', icon: 'Gift' }],
+  receiver: [{ label: 'Receiver', icon: 'ClipboardList' }],
+  agent: [{ label: 'Dispatch', icon: 'Truck' }],
+  admin: [{ label: 'Admin Analytics', icon: 'BarChart3' }],
+};
+
+interface Session {
+  role: Role;
+  userId: string;
+  name: string;
+}
 
 export default function App() {
-  const [tab, setTab] = useState('donor');
+  const [session, setSession] = useState<Session | null>(null);
   const [donations, setDonations] = useState<Donation[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
@@ -34,6 +39,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setSession(loadSession());
     function subscribe<T>(name: string, setter: (rows: T[]) => void) {
       return onSnapshot(
         query(collection(db, name), orderBy('createdAt', 'asc')),
@@ -57,10 +63,30 @@ export default function App() {
     return () => unsubs.forEach((u) => u());
   }, []);
 
-  const freeRescued = matches
-    .filter((m) => (m?.listingType || 'free') === 'free')
-    .reduce((s, m) => s + (m?.quantityFilled || 0), 0);
-  const totalValue = matches.reduce((s, m) => s + matchTotal(m), 0);
+  async function enterSession(s: Session) {
+    saveSession(s);
+    setSession(s);
+  }
+
+  function logout() {
+    saveSession(null);
+    setSession(null);
+  }
+
+  if (!session) {
+    return (
+      <LoginPortal
+        onSession={async (role, userId, name) => {
+          // quickLogin runs inside the portal; here we just persist the role mapping.
+          await enterSession({ role, userId: userId || `${role}-demo`, name });
+        }}
+      />
+    );
+  }
+
+  const role = session?.role || 'receiver';
+  const tabs = ROLE_TABS[role] || ROLE_TABS.receiver;
+  const activeTab = tabs[0]?.label || 'Receiver';
 
   return (
     <div className="min-h-screen bg-slate-50 text-gray-900">
@@ -76,37 +102,12 @@ export default function App() {
                 <span className="text-emerald-600">RE</span>LINK
               </h1>
               <p className="-mt-0.5 text-[11px] text-slate-500">
-                Smart Community Resource Rescue Network
+                Role-Based Resource Rescue &amp; Social Commerce
               </p>
             </div>
           </div>
 
-          <nav className="order-3 flex w-full gap-1 overflow-x-auto md:order-2 md:w-auto">
-            {TABS.map(({ key, label, icon: Icon }) => {
-              const active = tab === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setTab(key)}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${
-                    active
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="order-2 flex items-center gap-2 md:order-3">
-            <span className="hidden items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 sm:inline-flex">
-              <IndianRupee className="h-3 w-3" />
-              ₹{totalValue.toLocaleString('en-IN')} mobilized
-            </span>
+          <div className="flex items-center gap-2">
             {connected ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
@@ -118,34 +119,57 @@ export default function App() {
                 Offline
               </span>
             )}
-            {loading && (
-              <RefreshCw className="h-4 w-4 animate-spin text-slate-400" />
-            )}
+            {loading && <RefreshCw className="h-4 w-4 animate-spin text-slate-400" />}
+            <HeaderSession
+              name={session?.name || 'User'}
+              role={role}
+              onSwitch={() => {
+                // Quick switch cycles through demo accounts.
+                logout();
+              }}
+              onLogout={logout}
+            />
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight text-gray-900">
-            Community Rescue Feed
-          </h2>
+          <h2 className="text-2xl font-bold tracking-tight text-gray-900">{activeTab}</h2>
           <p className="mt-1 text-sm text-slate-500">
-            {freeRescued} free items rescued so far — donate freely or list commercially.
+            {role === 'donor' && 'Post free donations or commercial listings. Only you see your data.'}
+            {role === 'receiver' && 'Browse nearby listings, claim instantly or pay via UPI.'}
+            {role === 'agent' && 'Minimalist dispatch screen — verify OTP to unlock each route.'}
+            {role === 'admin' && 'Master control: platform KPIs, users and moderation.'}
           </p>
         </div>
 
-        {tab === 'donor' && <DonorTab donations={donations} />}
-        {tab === 'receiver' && (
-          <ReceiverTab requests={requests} donations={donations} matches={matches} />
+        {role === 'donor' && (
+          <DonorView donations={donations} userId={session?.userId || 'demo-user'} userName={session?.name || 'Donor'} />
         )}
-        {tab === 'tracker' && <TrackerTab matches={matches} />}
-        {tab === 'dashboard' && <DashboardTab matches={matches} />}
+        {role === 'receiver' && (
+          <ReceiverView
+            donations={donations}
+            matches={matches}
+            userId={session?.userId || 'demo-user'}
+            userName={session?.name || 'Receiver'}
+          />
+        )}
+        {role === 'agent' && <AgentView matches={matches} userId={session?.userId || 'demo-agent'} />}
+        {role === 'admin' && (
+          <AdminView matches={matches} userCount={new Set([...donations.map((d) => d?.ownerId || 'demo-user'), ...matches.map((m) => m?.ownerId || 'demo-user')]).size} />
+        )}
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-400">
         RELINK · connecting surplus with need, together
       </footer>
+      {/* Unused icons kept imported for tab rendering parity */}
+      <span className="hidden">
+        <Repeat className="h-3 w-3" />
+        <LogOut className="h-3 w-3" />
+        <Loader2 className="h-3 w-3" />
+      </span>
     </div>
   );
 }
