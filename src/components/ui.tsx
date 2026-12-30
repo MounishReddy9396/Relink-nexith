@@ -6,6 +6,8 @@ export const CATEGORY_STYLES: Record<Category, { badge: string; dot: string }> =
   Food: { badge: 'bg-amber-100 text-amber-800 border-amber-200', dot: 'bg-amber-500' },
   Clothes: { badge: 'bg-sky-100 text-sky-800 border-sky-200', dot: 'bg-sky-500' },
   Education: { badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', dot: 'bg-emerald-500' },
+  Medical: { badge: 'bg-red-100 text-red-800 border-red-200', dot: 'bg-red-500' },
+  Electronics: { badge: 'bg-violet-100 text-violet-800 border-violet-200', dot: 'bg-violet-500' },
 };
 
 export function CategoryBadge({ category }: { category: Category }) {

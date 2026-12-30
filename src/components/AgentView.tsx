@@ -85,7 +85,7 @@ function DispatchCard({ match: m }: { match: Match }) {
   const [busy, setBusy] = useState(false);
 
   const status = m?.status || 'Matched';
-  const otp = m?.pickupOtp || m?.pickupPin || '';
+  const otp = m?.pickupOtp || '';
   const km = haversineKm(m?.donorLocation, m?.receiverLocation);
   const mins = transitMins(km);
 
